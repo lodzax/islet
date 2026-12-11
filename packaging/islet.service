@@ -1,0 +1,14 @@
+[Unit]
+Description=Islet - Dynamic Island style notch for KDE Plasma
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/islet
+Restart=on-failure
+RestartSec=3
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-workspace.target

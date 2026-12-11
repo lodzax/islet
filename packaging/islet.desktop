@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Islet
+GenericName=Dynamic Island
+Comment=Dynamic Island style notch for media, notifications and system feedback
+Exec=@BINDIR@/islet
+Icon=media-playback-start
+Terminal=false
+Categories=Utility;DesktopUtility;
+NoDisplay=false
+StartupNotify=false
+Actions=Toggle;Restart;
+
+[Desktop Action Toggle]
+Name=Expand or collapse
+Exec=@BINDIR@/islet --toggle
+
+[Desktop Action Restart]
+Name=Restart (reload config)
+Exec=systemctl --user restart islet.service

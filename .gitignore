@@ -1,0 +1,8 @@
+# build output
+/build/
+/build-*/
+CMakeLists.txt.user*
+compile_commands.json
+
+# local screenshots
+/islet-preview.png
