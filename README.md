@@ -164,6 +164,21 @@ update stops it from starting, rebuild it from source: `cd packaging/arch && mak
 To uninstall: `systemctl --user disable --now islet.service`, then remove the `islet`
 package with your package manager.
 
+### AppImage
+
+`packaging/appimage/build-appimage.sh` builds `dist/Islet-<version>-x86_64.AppImage` with
+this system's Qt, ICU, LayerShellQt and FFmpeg bundled inside, so later Qt updates on the
+system don't affect it. It runs on the distribution it was built on and on newer ones. The
+script needs the AppImage runtime; its header says where to get it.
+
+```bash
+./Islet-1.0.0-x86_64.AppImage --install      # copy to ~/.local/bin, start with Plasma
+~/.local/bin/Islet.AppImage --uninstall      # undo (keeps your settings)
+```
+
+`--install` uses the same `islet.service` and menu entry names as `install.sh`, so it replaces
+a source install. The service runs the AppImage without AppImageLauncher's integration prompt.
+
 ### From source
 
 ```bash

@@ -1,0 +1,64 @@
+#!/bin/sh
+# Entry point of the Islet AppImage.
+#
+#   Islet-x86_64.AppImage               start Islet (any islet option works too)
+#   Islet-x86_64.AppImage --install     start Islet with Plasma from now on: copies the
+#                                       AppImage to ~/.local/bin and sets up islet.service
+#                                       and the menu entry (replaces an install.sh setup)
+#   Islet-x86_64.AppImage --uninstall   undo --install (keeps your settings)
+set -eu
+
+here=$(dirname "$(readlink -f "$0")")
+dest="$HOME/.local/bin/Islet.AppImage"
+unit="$HOME/.config/systemd/user/islet.service"
+menu="$HOME/.local/share/applications/islet.desktop"
+icon="$HOME/.local/share/icons/hicolor/scalable/apps/islet.svg"
+# Run the AppImage without AppImageLauncher's "integrate?" prompt.
+launch="env APPIMAGELAUNCHER_DISABLE=1 $dest"
+
+case "${1:-}" in
+--install)
+    if [ -z "${APPIMAGE:-}" ]; then
+        echo "--install has to be run from the AppImage file itself." >&2
+        exit 1
+    fi
+    mkdir -p "$(dirname "$dest")" "$(dirname "$unit")" "$(dirname "$menu")" "$(dirname "$icon")"
+    if [ "$(readlink -f "$APPIMAGE")" != "$(readlink -f "$dest" 2>/dev/null || echo none)" ]; then
+        cp -f "$APPIMAGE" "$dest.new"
+        chmod 755 "$dest.new"
+        mv -f "$dest.new" "$dest"
+    fi
+    cp -f "$here/islet.svg" "$icon"
+    sed -e "s|^ExecStart=.*|ExecStart=$dest|" \
+        -e '/^\[Service\]/a Environment=APPIMAGELAUNCHER_DISABLE=1' \
+        "$here/usr/share/islet/islet.service" > "$unit"
+    sed -e "s|@BINDIR@/islet|$launch|g" -e 's|^Icon=.*|Icon=islet|' \
+        "$here/usr/share/islet/islet.desktop" > "$menu"
+    systemctl --user daemon-reload
+    systemctl --user enable islet.service
+    systemctl --user restart islet.service
+    echo "Islet is installed at $dest and starts with Plasma (islet.service)."
+    echo "Remove it again with: $dest --uninstall"
+    ;;
+--uninstall)
+    if [ -f "$unit" ] && grep -qF "$dest" "$unit"; then
+        systemctl --user disable --now islet.service || true
+        rm -f "$unit"
+        systemctl --user daemon-reload
+    fi
+    if [ -f "$menu" ] && grep -qF "$dest" "$menu"; then
+        rm -f "$menu"
+    fi
+    rm -f "$icon" "$dest"
+    echo "Islet's AppImage install is removed. Settings in ~/.config/islet were kept."
+    ;;
+--help|-h)
+    printf 'AppImage options:\n  --install    start Islet with Plasma from now on\n  --uninstall  undo --install\n\n'
+    exec "$here/usr/bin/islet" --help
+    ;;
+*)
+    # Only the bundled Qt plugins and QML modules match the bundled Qt.
+    unset QT_PLUGIN_PATH QML_IMPORT_PATH QML2_IMPORT_PATH
+    exec "$here/usr/bin/islet" "$@"
+    ;;
+esac
