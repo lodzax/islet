@@ -147,3 +147,7 @@ rm -r ~/.config/islet ~/.local/share/islet ~/.cache/islet
 
 Build dependencies (all in Manjaro's repos): `cmake ninja qt6-base qt6-declarative qt6-wayland layer-shell-qt dbus`.
 The Mirror tab also needs `qt6-multimedia` and `qt6-multimedia-ffmpeg` at runtime.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
