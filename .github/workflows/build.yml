@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Arch Linux (Qt 6)
+    runs-on: ubuntu-latest
+    # Islet needs Qt 6.7+ and a Qt 6 LayerShellQt; Arch ships current
+    # versions of both (and matches Manjaro).
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git base-devel cmake ninja pkgconf dbus \
+            qt6-base qt6-declarative qt6-wayland qt6-multimedia layer-shell-qt
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Install
+        run: cmake --install build --prefix "$RUNNER_TEMP/islet"
+
+      - name: Smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          ./build/islet --version
+          ./build/islet --help
+          ./build/islet --agenda
