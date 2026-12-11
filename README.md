@@ -1,5 +1,7 @@
 # Islet
 
+[![Build](https://github.com/lodzax/islet/actions/workflows/build.yml/badge.svg)](https://github.com/lodzax/islet/actions/workflows/build.yml)
+
 A Dynamic Island–style notch for KDE Plasma 6 on Wayland. It sits flush with the top edge
 of the screen, like a MacBook notch, and morphs with spring physics to show what's going on.
 
