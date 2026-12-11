@@ -14,6 +14,7 @@
 #include <LayerShellQt/Window>
 
 #include <QCommandLineParser>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QLocalServer>
@@ -89,6 +90,10 @@ int main(int argc, char **argv)
     QCommandLineOption agenda(QStringLiteral("agenda"),
                               QStringLiteral("Print the next two weeks of calendar events and exit."));
     parser.addOption(agenda);
+    QCommandLineOption snapshot(QStringLiteral("snapshot"),
+                                QStringLiteral("Save what the running island shows (transparent PNG) to <file>."),
+                                QStringLiteral("file"));
+    parser.addOption(snapshot);
     parser.addOption(toggle);
     parser.addOption(quit);
     parser.addOption(demo);
@@ -117,6 +122,8 @@ int main(int argc, char **argv)
         return sendToRunning("toggle") ? 0 : 1;
     if (parser.isSet(quit))
         return sendToRunning("quit") ? 0 : 1;
+    if (parser.isSet(snapshot))
+        return sendToRunning("snapshot:" + QFileInfo(parser.value(snapshot)).absoluteFilePath().toUtf8()) ? 0 : 1;
     if (parser.isSet(demo))
         return sendToRunning("demo:" + parser.value(demo).toUtf8()) ? 0 : 1;
     if (sendToRunning("ping")) {
@@ -163,6 +170,8 @@ int main(int argc, char **argv)
                     QCoreApplication::quit();
                 else if (cmd.startsWith("demo:"))
                     Q_EMIT shell->demoRequested(QString::fromUtf8(cmd.mid(5)));
+                else if (cmd.startsWith("snapshot:"))
+                    Q_EMIT shell->snapshotRequested(QString::fromUtf8(cmd.mid(9)));
             });
             QObject::connect(c, &QLocalSocket::disconnected, c, &QObject::deleteLater);
         }
@@ -206,6 +215,11 @@ int main(int argc, char **argv)
     ctx->setContextProperty(QStringLiteral("Calendar"), calendar);
 
     shell->setWindow(&view);
+    // Renders only the island itself, never what is underneath it.
+    QObject::connect(shell, &Shell::snapshotRequested, &view, [&view](const QString &path) {
+        if (!view.grabWindow().save(path))
+            qWarning("could not save snapshot to %s", qPrintable(path));
+    });
     view.loadFromModule(QStringLiteral("Islet"), QStringLiteral("Main"));
     if (view.status() == QQuickView::Error) {
         for (const auto &e : view.errors())

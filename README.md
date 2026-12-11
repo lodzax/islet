@@ -6,7 +6,11 @@ of the screen, like a MacBook notch, and morphs with spring physics to show what
 Native Qt 6 / QML + LayerShellQt. No root needed, about 0% CPU at rest and about 4% while
 the music waveform is animating.
 
+![Islet expanded: Now Playing, Calendar, Shelf and Transfers tabs](docs/expanded.png)
+
 ## What it shows
+
+![Compact activities: resting notch, Now Playing, volume, charging, download progress and finished, track change, notification](docs/activities.png)
 
 | Activity | Trigger | Looks like |
 |---|---|---|
@@ -48,6 +52,7 @@ the music waveform is animating.
 - `islet --demo charging|full|low|volume|brightness|text|notification|transfer|dropzone`: preview an activity.
 - `islet --demo home|calendar|shelf|transfers|mirror`: open a tab.
 - `islet --agenda`: print the next two weeks from your calendars (handy to check a calendar loads).
+- `islet --snapshot file.png`: save what the island shows as a transparent PNG (for docs and bug reports).
 - `islet --quit`
 
 ## Configuration

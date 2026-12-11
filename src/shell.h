@@ -28,6 +28,7 @@ public:
 Q_SIGNALS:
     void toggleRequested();
     void demoRequested(const QString &what);
+    void snapshotRequested(const QString &path);
 
 private:
     void applyRegion();
