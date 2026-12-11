@@ -131,7 +131,8 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    if (app.platformName() != QLatin1String("wayland")) {
+    // "offscreen" is accepted for headless smoke tests (packaging/ci.sh test).
+    if (app.platformName() != QLatin1String("wayland") && app.platformName() != QLatin1String("offscreen")) {
         qCritical("islet needs a Wayland session (got %s)", qPrintable(app.platformName()));
         return 2;
     }
@@ -224,6 +225,8 @@ int main(int argc, char **argv)
     if (view.status() == QQuickView::Error) {
         for (const auto &e : view.errors())
             qCritical("%s", qPrintable(e.toString()));
+        monitor->stop(); // a running QThread would abort the process on destruction
+        monitor->wait(1500);
         return 1;
     }
     view.show();

@@ -9,12 +9,10 @@ here="$(cd "$(dirname "$0")" && pwd)"
 prefix="${PREFIX:-$HOME/.local}"
 bindir="$prefix/bin"
 
-cmake -S "$here" -B "$here/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix"
+cmake -S "$here" -B "$here/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
+    -DISLET_SYSTEMD_USER_UNIT_DIR="$HOME/.config/systemd/user" -DISLET_LICENSE_FILE=
 cmake --build "$here/build"
 cmake --install "$here/build"
-
-install -Dm644 "$here/packaging/islet.service" "$HOME/.config/systemd/user/islet.service"
-sed "s|@BINDIR@|$bindir|g" "$here/packaging/islet.desktop" > "$HOME/.local/share/applications/islet.desktop"
 
 systemctl --user daemon-reload
 systemctl --user enable islet.service

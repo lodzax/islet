@@ -4,12 +4,13 @@ project(islet VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Quick DBus Network Sql)
-find_package(LayerShellQt REQUIRED)
+# Qt 6.9 for RectangularShadow; LayerShellQt 6.6 (Plasma 6.6) for setWantsToBeOnActiveScreen.
+find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Quick DBus Network Sql)
+find_package(LayerShellQt 6.6 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(DBUS1 REQUIRED IMPORTED_TARGET dbus-1)
 
-qt_standard_project_setup(REQUIRES 6.7)
+qt_standard_project_setup(REQUIRES 6.9)
 qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(islet
@@ -61,6 +62,30 @@ target_link_libraries(islet PRIVATE
     PkgConfig::DBUS1
 )
 
-install(TARGETS islet RUNTIME DESTINATION bin)
-
 target_compile_definitions(islet PRIVATE PROJECT_VERSION_STRING="${PROJECT_VERSION}")
+# No libraries of our own, so the installed binary needs no RPATH.
+set_target_properties(islet PROPERTIES INSTALL_RPATH "")
+
+include(GNUInstallDirs)
+
+# Install locations. Distribution packages use the defaults; install.sh points the
+# service at ~/.config/systemd/user and skips the license file.
+set(ISLET_SYSTEMD_USER_UNIT_DIR "lib/systemd/user" CACHE PATH
+    "Where the systemd user unit goes (relative to the prefix, or absolute)")
+set(ISLET_LICENSE_FILE "${CMAKE_INSTALL_DATADIR}/licenses/islet/LICENSE" CACHE STRING
+    "Install path of the license file, relative to the prefix (empty: don't install it)")
+
+install(TARGETS islet RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+set(BINDIR "${CMAKE_INSTALL_FULL_BINDIR}")
+configure_file(packaging/islet.desktop islet.desktop @ONLY)
+configure_file(packaging/islet.service islet.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/islet.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/islet.service DESTINATION ${ISLET_SYSTEMD_USER_UNIT_DIR})
+if(ISLET_LICENSE_FILE)
+    get_filename_component(_license_dir "${ISLET_LICENSE_FILE}" DIRECTORY)
+    get_filename_component(_license_name "${ISLET_LICENSE_FILE}" NAME)
+    install(FILES LICENSE DESTINATION ${_license_dir} RENAME ${_license_name})
+endif()
+
+include(cmake/Packaging.cmake)

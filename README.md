@@ -1,12 +1,15 @@
 # Islet
 
 [![Build](https://github.com/lodzax/islet/actions/workflows/build.yml/badge.svg)](https://github.com/lodzax/islet/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/lodzax/islet)](https://github.com/lodzax/islet/releases/latest)
 
 A Dynamic Island–style notch for KDE Plasma 6 on Wayland. It sits flush with the top edge
 of the screen, like a MacBook notch, and morphs with spring physics to show what's going on.
 
 Native Qt 6 / QML + LayerShellQt. No root needed, about 0% CPU at rest and about 4% while
 the music waveform is animating.
+
+Needs Plasma 6.6 or newer and Qt 6.9 or newer: Arch Linux, Manjaro, Fedora 44+, Kubuntu 26.04+.
 
 ![Islet expanded: Now Playing, Calendar, Shelf and Transfers tabs](docs/expanded.png)
 
@@ -133,11 +136,44 @@ Plasma's own OSD, notification and file-transfer popups keep working alongside t
 given app's notifications only in the island, untick *Show popups* for it under
 *System Settings → Notifications → Applications: Configure…*.
 
-## Build / install / uninstall
+## Install
+
+### From a release package
+
+Download the package for your distribution from the
+[latest release](https://github.com/lodzax/islet/releases/latest), then:
+
+| Distribution | Command |
+|---|---|
+| Arch Linux, Manjaro | `sudo pacman -U islet-*-x86_64.pkg.tar.zst` |
+| Fedora 44 / 45 | `sudo dnf install ./islet-*.fc44.x86_64.rpm` (or `.fc45`) |
+| Kubuntu 26.04 / 26.10 | `sudo apt install ./islet_*_ubuntu26.04_amd64.deb` (or `ubuntu26.10`) |
+
+Packages don't start anything by themselves. Turn Islet on for your user with:
+
+```bash
+systemctl --user enable --now islet.service
+```
+
+The webcam mirror needs Qt Multimedia (`qt6-multimedia` + `qt6-multimedia-ffmpeg` on Arch;
+installed automatically as a recommended package on Fedora and Ubuntu).
+
+The Arch package is built against the Qt version Arch had on release day. If a later Qt
+update stops it from starting, rebuild it from source: `cd packaging/arch && makepkg -si`.
+
+To uninstall: `systemctl --user disable --now islet.service`, then remove the `islet`
+package with your package manager.
+
+### From source
 
 ```bash
 ./install.sh            # builds, installs to ~/.local, enables islet.service
 ```
+
+Build dependencies (all in Manjaro's repos): `cmake ninja qt6-base qt6-declarative qt6-wayland layer-shell-qt dbus`.
+The Mirror tab also needs `qt6-multimedia` and `qt6-multimedia-ffmpeg` at runtime.
+
+On Arch or Manjaro you can build a proper package instead: `cd packaging/arch && makepkg -si`.
 
 To uninstall:
 
@@ -147,8 +183,18 @@ rm ~/.local/bin/islet ~/.local/share/applications/islet.desktop ~/.config/system
 rm -r ~/.config/islet ~/.local/share/islet ~/.cache/islet
 ```
 
-Build dependencies (all in Manjaro's repos): `cmake ninja qt6-base qt6-declarative qt6-wayland layer-shell-qt dbus`.
-The Mirror tab also needs `qt6-multimedia` and `qt6-multimedia-ffmpeg` at runtime.
+## Releasing
+
+1. Bump the version in `CMakeLists.txt` (`project(islet VERSION …)`) and `pkgver` in
+   `packaging/arch/PKGBUILD`, and commit.
+2. Tag and push: `git tag v1.1.0 && git push origin v1.1.0`.
+
+The [Release workflow](.github/workflows/release.yml) builds the Arch, Fedora and Ubuntu
+packages, installs each one in a clean container and starts Islet headless to check it loads,
+then publishes them with checksums as a GitHub release. It refuses tags that don't match the
+version. Running it by hand from the Actions tab does the same without publishing (the
+packages are attached to the run). The steps live in [packaging/ci.sh](packaging/ci.sh),
+which also runs locally, e.g. `packaging/ci.sh build` on Arch.
 
 ## License
 

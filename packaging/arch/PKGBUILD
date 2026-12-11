@@ -1,0 +1,30 @@
+# Maintainer: Lloyd Magora <35598651+lodzax@users.noreply.github.com>
+#
+# Builds the checkout this file lives in (two folders up), so from a clone:
+#   cd packaging/arch && makepkg -si
+# Keep pkgver in step with project(VERSION) in CMakeLists.txt.
+
+pkgname=islet
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Dynamic Island style notch for KDE Plasma 6'
+arch=('x86_64')
+url='https://github.com/lodzax/islet'
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'layer-shell-qt' 'dbus' 'gcc-libs' 'glibc')
+makedepends=('cmake' 'ninja')
+optdepends=('qt6-multimedia: webcam mirror'
+            'qt6-multimedia-ffmpeg: webcam mirror backend'
+            'kdeconnect: send shelf files to your phone')
+options=('!debug')
+
+build() {
+  cmake -S "$startdir/../.." -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
